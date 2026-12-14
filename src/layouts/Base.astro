@@ -1,0 +1,76 @@
+---
+import '../styles/global.css'
+import { CLINIC } from '../data/clinic.js'
+import { url } from '../lib/url.js'
+const { title, description, current = '', schema = null } = Astro.props
+const nav = [['#treatments', 'Treatments'], ['#prices', 'Prices'], ['#team', 'Team'], ['#visit', 'Visit us']]
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#176b5b" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffd166'/%3E%3Cpath d='M18 34c4 9 24 9 28 0' fill='none' stroke='%2310302f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
+    <div class="bg-ink px-5 py-1.5 text-center text-[14px] text-white">Demo website for a made-up clinic. Bookings stay in your browser and nobody will call you.</div>
+    <header class="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
+      <div class="wrap flex h-[68px] items-center gap-6">
+        <a href={url('')} class="flex items-center gap-2.5 font-display text-[24px] font-bold text-ink no-underline">
+          <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#ffd166" /><path d="M18 34c4 9 24 9 28 0" fill="none" stroke="#10302f" stroke-width="5" stroke-linecap="round" /></svg>
+          Brightside
+        </a>
+        <nav class="ml-auto hidden items-center gap-1 lg:flex" aria-label="Main">
+          {nav.map(([href, label]) => <a href={current === 'home' ? href : url('') + href} class="rounded-full px-3 py-2 font-bold text-ink-2 no-underline hover:bg-mint">{label}</a>)}
+          <a href={url('portal/')} class:list={['rounded-full px-3 py-2 font-bold no-underline hover:bg-mint', current === 'portal' ? 'bg-mint text-teal-ink' : 'text-ink-2']}>My visits</a>
+          <a href={url('desk/')} class:list={['rounded-full px-3 py-2 font-bold no-underline hover:bg-mint', current === 'desk' ? 'bg-mint text-teal-ink' : 'text-ink-2']}>Front desk</a>
+        </nav>
+        <a href={`tel:${CLINIC.phone.replace(/[^\d]/g, '')}`} class="ml-auto hidden font-display text-[17px] font-semibold text-ink no-underline md:inline lg:ml-2">{CLINIC.phone}</a>
+        <a href={url('book/')} class="btn btn-sun btn-sm ml-auto md:ml-0" data-test="nav-book">Book online</a>
+      </div>
+      <nav class="wrap flex gap-1 overflow-x-auto pb-2 lg:hidden" aria-label="Sections">
+        {nav.map(([href, label]) => <a href={current === 'home' ? href : url('') + href} class="whitespace-nowrap rounded-full bg-white px-3 py-1 text-[15px] font-bold text-ink-2 no-underline">{label}</a>)}
+        <a href={url('portal/')} class="whitespace-nowrap rounded-full bg-white px-3 py-1 text-[15px] font-bold text-ink-2 no-underline">My visits</a>
+        <a href={url('desk/')} class="whitespace-nowrap rounded-full bg-white px-3 py-1 text-[15px] font-bold text-ink-2 no-underline">Front desk</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="mt-24 border-t border-line bg-white">
+      <div class="wrap grid gap-8 py-12 md:grid-cols-4">
+        <div>
+          <p class="font-display text-[22px] font-bold">Brightside Dental</p>
+          <p class="mt-2 text-muted">{CLINIC.street}, {CLINIC.city} {CLINIC.postcode}</p>
+          <p class="text-muted">{CLINIC.phone}</p>
+        </div>
+        <div>
+          <p class="font-bold">Opening hours</p>
+          <ul class="mt-2 grid gap-0.5 text-[15px] text-muted">
+            {CLINIC.hours.map(([d, o, c]) => <li class="flex justify-between gap-4"><span>{d}</span><span>{o ? `${o} to ${c}` : 'Closed'}</span></li>)}
+          </ul>
+        </div>
+        <div>
+          <p class="font-bold">For patients</p>
+          <ul class="mt-2 grid gap-1 text-[15px]">
+            <li><a href={url('book/')}>Book an appointment</a></li>
+            <li><a href={url('portal/')}>My visits and forms</a></li>
+            <li><a href={url('') + '#prices'}>Prices</a></li>
+          </ul>
+        </div>
+        <div class="text-[15px] text-muted">
+          <p class="font-bold text-ink">About this demo</p>
+          <p class="mt-2">A sample clinic website with online booking, a patient portal and a front desk view. Built with Astro, React islands and Tailwind CSS by Vaibhav Kumar.</p>
+          <p class="mt-2"><a href="https://github.com/vaibhav-kumar-dev/brightside-dental-booking" target="_blank" rel="noopener">Source code on GitHub</a></p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
