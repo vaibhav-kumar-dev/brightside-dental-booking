@@ -1,0 +1,1 @@
+function e(e=``){return`${`/brightside-dental-booking`.replace(/\/$/,``)}/${e.replace(/^\//,``)}`}export{e as t};
