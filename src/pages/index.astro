@@ -1,0 +1,178 @@
+---
+import Base from '../layouts/Base.astro'
+import NextSlots from '../components/NextSlots.jsx'
+import { CLINIC, DENTISTS, TREATMENTS, PRICES, FAQ } from '../data/clinic.js'
+import { url } from '../lib/url.js'
+
+const groups = ['Routine care', 'Urgent', 'Treatment', 'Cosmetic']
+const money = (n) => (n === 0 ? 'Free' : `$${n.toLocaleString('en-US')}`)
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Dentist',
+  name: CLINIC.name,
+  description: 'Family and cosmetic dentist in Alder Vale with online booking (demo).',
+  telephone: CLINIC.phone,
+  email: CLINIC.email,
+  priceRange: '$$',
+  address: { '@type': 'PostalAddress', streetAddress: CLINIC.street, addressLocality: CLINIC.city, postalCode: CLINIC.postcode, addressCountry: 'US' },
+  openingHoursSpecification: CLINIC.hours.filter((h) => h[1]).map(([d, o, c]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: d, opens: o.padStart(5, '0'), closes: c })),
+  potentialAction: { '@type': 'ReserveAction', target: 'https://vaibhav-kumar-dev.github.io/brightside-dental-booking/book/' },
+  employee: DENTISTS.map((d) => ({ '@type': 'Person', name: d.name, jobTitle: d.role })),
+  makesOffer: TREATMENTS.map((t) => ({ '@type': 'Offer', name: t.name, price: t.price, priceCurrency: 'USD' }))
+}
+const reviews = [
+  ['I had put off the dentist for six years. Lea talked me through everything and I booked my next clean on the way out.', 'Sample review, placeholder text'],
+  ['Broke a tooth on a Saturday morning, booked online at 9 and was seen at 11. Clear price before anything started.', 'Sample review, placeholder text'],
+  ['Booking for the whole family takes two minutes, and the reminders mean we actually turn up.', 'Sample review, placeholder text']
+]
+---
+<Base title="Brightside Dental, Alder Vale: book your dentist online (demo)" description="Family, emergency and cosmetic dentistry in Alder Vale. See free slots and book online in under a minute. Upfront prices. (Demo site for a fictional clinic.)" current="home" schema={schema}>
+  <section class="wrap grid items-center gap-10 pb-16 pt-12 lg:grid-cols-[1.05fr_1fr] lg:pt-16">
+    <div>
+      <p class="chip">Family, emergency and cosmetic dentistry in {CLINIC.city}</p>
+      <h1 class="mt-5 text-[44px] font-semibold sm:text-[60px]">A dentist you can book this week.</h1>
+      <p class="mt-5 max-w-[34rem] text-[20px] text-ink-2">See real free slots, pick one, and you are booked in under a minute. Prices are on this page, and we tell you the cost before any treatment starts.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={url('book/')} class="btn btn-sun" data-test="hero-book">Book an appointment</a>
+        <a href={`tel:${CLINIC.phone.replace(/[^\d]/g, '')}`} class="btn">Call <span class="font-display font-semibold">{CLINIC.phone}</span></a>
+      </div>
+      <ul class="mt-8 grid max-w-[34rem] grid-cols-1 gap-2 text-[16px] text-ink-2 sm:grid-cols-3">
+        <li><b class="block text-ink">Late on Thursdays</b>Open until 8 pm</li>
+        <li><b class="block text-ink">Saturday mornings</b>9 am to 1 pm</li>
+        <li><b class="block text-ink">Emergency slots</b>Kept free every day</li>
+      </ul>
+    </div>
+    <NextSlots client:load />
+  </section>
+
+  <section id="treatments" class="wrap scroll-mt-28 py-14">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 class="text-[38px] font-semibold">Treatments</h2>
+      <p class="max-w-[30rem] text-ink-2">Book any of these online. Longer treatments start with a consultation so the plan and price are agreed first.</p>
+    </div>
+    <div class="mt-8 grid gap-x-12 md:grid-cols-2">
+      {groups.map((g) => (
+        <div class="mb-6">
+          <h3 class="border-b-2 border-ink pb-2 text-[20px] font-semibold">{g}</h3>
+          <ul>
+            {TREATMENTS.filter((t) => t.group === g).map((t) => (
+              <li class="flex items-start gap-4 border-b border-line py-4">
+                <div class="grow">
+                  <p class="font-bold">{t.name}</p>
+                  <p class="text-[15.5px] text-muted">{t.blurb}</p>
+                </div>
+                <div class="shrink-0 text-right">
+                  <p class="font-display text-[20px] font-semibold">{money(t.price)}</p>
+                  <p class="text-[14px] text-muted">{t.minutes} min</p>
+                  <a href={url(`book/?t=${t.id}`)} class="text-[15px] font-bold">Book</a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="prices" class="scroll-mt-28 bg-mint py-16">
+    <div class="wrap grid gap-10 lg:grid-cols-[1.3fr_1fr]">
+      <div>
+        <h2 class="text-[38px] font-semibold">Prices, up front</h2>
+        <p class="mt-3 max-w-[36rem] text-ink-2">These are our standard prices. If your treatment needs more than one visit, you get a written plan with the total before we start.</p>
+        <table class="mt-6 w-full border-collapse text-left">
+          <thead><tr class="border-b-2 border-ink"><th class="py-2 font-display text-[17px] font-semibold">Treatment</th><th class="py-2 text-right font-display text-[17px] font-semibold">Price</th></tr></thead>
+          <tbody>
+            {PRICES.map(([n, p, note]) => (
+              <tr class="border-b border-[#c5ded4]"><td class="py-3"><b>{n}</b><span class="block text-[14.5px] text-muted">{note}</span></td><td class="py-3 text-right font-display text-[19px] font-semibold">${p.toLocaleString('en-US')}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <aside class="card self-start p-7">
+        <p class="chip bg-sun text-sun-ink">Membership plan</p>
+        <p class="mt-4 font-display text-[44px] font-semibold leading-none">$24<span class="text-[20px] font-normal text-muted"> a month</span></p>
+        <ul class="mt-5 grid gap-2 text-ink-2">
+          <li>Two check-ups a year, X-rays included</li>
+          <li>Two hygienist appointments a year</li>
+          <li>10% off all other treatment</li>
+          <li>Cancel any time after 12 months</li>
+        </ul>
+        <a href={url('book/?t=checkup')} class="btn btn-teal mt-6 w-full">Join at your first check-up</a>
+      </aside>
+    </div>
+  </section>
+
+  <section id="team" class="wrap scroll-mt-28 py-16">
+    <h2 class="text-[38px] font-semibold">Who you will see</h2>
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {DENTISTS.map((d) => (
+        <article>
+          <div class="grid aspect-[4/3] place-items-center rounded-2xl" style={`background:${d.color}14`}>
+            <span class="grid h-24 w-24 place-items-center rounded-full font-display text-[34px] font-semibold text-white" style={`background:${d.color}`}>{d.name.replace('Dr. ', '').split(' ').map((x) => x[0]).join('')}</span>
+          </div>
+          <h3 class="mt-4 text-[21px] font-semibold">{d.name}</h3>
+          <p class="font-bold text-ink-2">{d.role}</p>
+          <p class="mt-2 text-[15.5px] text-muted">{d.bio}</p>
+          <p class="mt-2 text-[14px] text-muted">{d.years} years in practice. Speaks {d.langs}.</p>
+          <a class="mt-2 inline-block font-bold" href={url(`book/?d=${d.id}`)}>Book with {d.short}</a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap py-10" aria-labelledby="reviews">
+    <div class="flex flex-wrap items-baseline justify-between gap-3">
+      <h2 id="reviews" class="text-[30px] font-semibold">What patients say</h2>
+      <p class="text-[14px] text-muted">Sample reviews for this demo. Placeholder text, not real patients.</p>
+    </div>
+    <div class="mt-6 grid gap-5 md:grid-cols-3">
+      {reviews.map(([q, who]) => (
+        <figure class="border-l-4 border-sun pl-5">
+          <blockquote class="text-[18px] text-ink-2">{q}</blockquote>
+          <figcaption class="mt-3 text-[14px] text-muted">{who}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section id="visit" class="wrap scroll-mt-28 py-16">
+    <div class="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+      <div class="card overflow-hidden">
+        <svg viewBox="0 0 640 380" role="img" aria-label="Street map showing Brightside Dental on Orchard Street, with parking behind and the number 4 bus stop outside" class="block w-full">
+          <rect width="640" height="380" fill="#eef4f1" />
+          <path d="M0 210 H640" stroke="#fff" stroke-width="34" /><path d="M0 210 H640" stroke="#dfe9e4" stroke-width="2" stroke-dasharray="14 12" />
+          <path d="M300 0 V380" stroke="#fff" stroke-width="26" />
+          <rect x="40" y="40" width="220" height="130" rx="8" fill="#dde8e3" /><rect x="340" y="40" width="250" height="130" rx="8" fill="#dde8e3" />
+          <rect x="40" y="250" width="220" height="100" rx="8" fill="#dde8e3" /><rect x="340" y="250" width="250" height="100" rx="8" fill="#cfe5da" />
+          <rect x="360" y="70" width="120" height="78" rx="8" fill="#176b5b" />
+          <text x="420" y="114" text-anchor="middle" fill="#fff" font-family="Outfit" font-size="18" font-weight="600">Brightside</text>
+          <rect x="492" y="70" width="80" height="78" rx="8" fill="#fff" stroke="#9fc6b8" stroke-dasharray="5 4" />
+          <text x="532" y="113" text-anchor="middle" fill="#3b5251" font-family="Atkinson Hyperlegible" font-size="15">Parking</text>
+          <circle cx="420" cy="186" r="11" fill="#ffd166" stroke="#10302f" stroke-width="2" /><text x="420" y="191" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="13" fill="#10302f">4</text>
+          <text x="120" y="204" fill="#5b706f" font-family="Atkinson Hyperlegible" font-size="15">Orchard Street</text>
+          <text x="312" y="330" fill="#5b706f" font-family="Atkinson Hyperlegible" font-size="15" transform="rotate(-90 312 330)">Mill Road</text>
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-[38px] font-semibold">Visit us</h2>
+        <p class="mt-3 text-[19px]"><b>{CLINIC.street}</b>, {CLINIC.city} {CLINIC.postcode}</p>
+        <p class="mt-2 text-ink-2">Free parking behind the building. The number 4 bus stops outside. Step-free entrance and an accessible treatment room on the ground floor.</p>
+        <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
+          {CLINIC.hours.map(([d, o, c]) => <><dt class="font-bold">{d}</dt><dd class="text-ink-2">{o ? `${o} to ${c}` : 'Closed'}</dd></>)}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap py-10" aria-labelledby="faq">
+    <h2 id="faq" class="text-[30px] font-semibold">Questions people ask</h2>
+    <div class="mt-5 max-w-[52rem] divide-y divide-line border-y border-line">
+      {FAQ.map(([q, a]) => (
+        <details class="group py-4">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">{q}<span class="text-[22px] text-teal transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+          <p class="mt-2 text-ink-2">{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>

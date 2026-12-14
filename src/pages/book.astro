@@ -1,0 +1,7 @@
+---
+import Base from '../layouts/Base.astro'
+import BookingApp from '../components/BookingApp.jsx'
+---
+<Base title="Book an appointment, Brightside Dental (demo)" description="Pick a treatment, a dentist and a free slot. Booked in under a minute." current="book">
+  <div class="wrap"><BookingApp client:load /></div>
+</Base>
