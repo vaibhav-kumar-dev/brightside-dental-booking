@@ -30,12 +30,12 @@ const nav = [['#treatments', 'Treatments'], ['#prices', 'Prices'], ['#team', 'Te
           Brightside
         </a>
         <nav class="ml-auto hidden items-center gap-1 lg:flex" aria-label="Main">
-          {nav.map(([href, label]) => <a href={current === 'home' ? href : url('') + href} class="rounded-full px-3 py-2 font-bold text-ink-2 no-underline hover:bg-mint">{label}</a>)}
-          <a href={url('portal/')} class:list={['rounded-full px-3 py-2 font-bold no-underline hover:bg-mint', current === 'portal' ? 'bg-mint text-teal-ink' : 'text-ink-2']}>My visits</a>
-          <a href={url('desk/')} class:list={['rounded-full px-3 py-2 font-bold no-underline hover:bg-mint', current === 'desk' ? 'bg-mint text-teal-ink' : 'text-ink-2']}>Front desk</a>
+          {nav.map(([href, label]) => <a href={current === 'home' ? href : url('') + href} class="whitespace-nowrap rounded-full px-3 py-2 font-bold text-ink-2 no-underline hover:bg-mint">{label}</a>)}
+          <a href={url('portal/')} class:list={['whitespace-nowrap rounded-full px-3 py-2 font-bold no-underline hover:bg-mint', current === 'portal' ? 'bg-mint text-teal-ink' : 'text-ink-2']}>My visits</a>
+          <a href={url('desk/')} class:list={['whitespace-nowrap rounded-full px-3 py-2 font-bold no-underline hover:bg-mint', current === 'desk' ? 'bg-mint text-teal-ink' : 'text-ink-2']}>Front desk</a>
         </nav>
-        <a href={`tel:${CLINIC.phone.replace(/[^\d]/g, '')}`} class="ml-auto hidden font-display text-[17px] font-semibold text-ink no-underline md:inline lg:ml-2">{CLINIC.phone}</a>
-        <a href={url('book/')} class="btn btn-sun btn-sm ml-auto md:ml-0" data-test="nav-book">Book online</a>
+        <a href={`tel:${CLINIC.phone.replace(/[^\d]/g, '')}`} class="ml-auto hidden whitespace-nowrap font-display text-[17px] font-semibold text-ink no-underline md:inline lg:ml-2 lg:hidden xl:inline">{CLINIC.phone}</a>
+        <a href={url('book/')} class="btn btn-sun btn-sm ml-auto whitespace-nowrap md:ml-0" data-test="nav-book">Book online</a>
       </div>
       <nav class="wrap flex gap-1 overflow-x-auto pb-2 lg:hidden" aria-label="Sections">
         {nav.map(([href, label]) => <a href={current === 'home' ? href : url('') + href} class="whitespace-nowrap rounded-full bg-white px-3 py-1 text-[15px] font-bold text-ink-2 no-underline">{label}</a>)}
