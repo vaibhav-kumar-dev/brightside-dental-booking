@@ -55,13 +55,13 @@ export default function PortalApp() {
   const newPatient = all.some((b) => b.newPatient && b.status === 'booked')
 
   return (
-    <div className="grid gap-8 py-8 lg:grid-cols-[1.4fr_1fr]">
+    <div className="grid grid-cols-1 gap-8 py-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <div>
         <h1 className="text-[40px] font-semibold">My visits</h1>
         <p className="mt-1 text-ink-2">Signed in as <b>{DEMO_PATIENT.name}</b>, a demo patient. Appointments you book on this site appear here.</p>
 
         <h2 className="mt-8 text-[24px] font-semibold">Coming up</h2>
-        <div className="mt-3 grid gap-3">
+        <div className="mt-3 grid grid-cols-1 gap-3">
           {upcoming.map((b) => {
             const t = TREATMENTS.find((x) => x.id === b.treatment)
             const d = DENTISTS.find((x) => x.id === b.dentist)
@@ -111,7 +111,7 @@ export default function PortalApp() {
           {formDone ? <p className="mt-2 text-ink-2">Thanks. Your dentist will read this before your visit.</p> : !formOpen ? (
             <><p className="mt-2 text-ink-2">Two minutes, so your first visit is spent on your teeth, not paperwork.</p><button className="btn btn-teal btn-sm mt-3" onClick={() => setFormOpen(true)} data-test="open-form">Fill it in now</button></>
           ) : (
-            <form className="mt-3 grid gap-3" onSubmit={(e) => { e.preventDefault(); setFormDone(true); setFormOpen(false); try { localStorage.setItem('brightside-form-done', '1') } catch (er) { /* ignore */ } say('Form saved (demo).') }}>
+            <form className="mt-3 grid grid-cols-1 gap-3" onSubmit={(e) => { e.preventDefault(); setFormDone(true); setFormOpen(false); try { localStorage.setItem('brightside-form-done', '1') } catch (er) { /* ignore */ } say('Form saved (demo).') }}>
               <label className="field"><span>Allergies</span><input className="input" value={form.allergies} onChange={(e) => setForm({ ...form, allergies: e.target.value })} placeholder="None, or list them" /></label>
               <label className="field"><span>Medicines you take</span><input className="input" value={form.meds} onChange={(e) => setForm({ ...form, meds: e.target.value })} placeholder="None, or list them" /></label>
               <label className="field"><span>Do you smoke or vape?</span><select className="input" value={form.smoker} onChange={(e) => setForm({ ...form, smoker: e.target.value })}><option>No</option><option>Yes</option><option>Used to</option></select></label>
